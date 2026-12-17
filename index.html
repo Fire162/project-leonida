@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0c242a" />
+<title>Project Leonida · Coastline</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='12' fill='%23102327'/%3E%3Cpath d='M17 18v28h31' fill='none' stroke='%23ffb37d' stroke-width='6'/%3E%3Cpath d='M23 38c8-7 14 7 25 0' fill='none' stroke='%2395e6cd' stroke-width='4'/%3E%3C/svg%3E" />
+</head>
+<body>
+<div id="game" data-testid="game">
+  <canvas id="viewport" data-testid="game-canvas" aria-label="Project Leonida 3D world" tabindex="0"></canvas>
+  <div id="aura" aria-hidden="true"></div>
+  <div id="hud" aria-label="Game information"></div>
+  <section id="intro" aria-labelledby="game-title">
+    <div class="landing-inner">
+      <header class="landing-top"><span class="edition"><i></i> FIELD EDITION</span><span>27° N &nbsp; / &nbsp; THE COAST</span></header>
+      <div class="landing-content">
+        <p class="kicker">AN OPEN-WORLD ARCADE SANDBOX</p>
+        <h1 id="game-title"><small>PROJECT</small>LEONIDA<span>.</span></h1>
+        <div class="landing-line" aria-hidden="true"></div>
+        <p class="dek">Take the coast road. Work a contract. Swap characters and chase the sunset across five districts.</p>
+        <button id="start" data-testid="start-game" disabled>Loading coastline…</button>
+        <p id="status" role="status">Preparing the city.</p>
+      </div>
+      <footer class="landing-bottom"><b>ORIGINAL GAME PROTOTYPE</b><span>Offline · Keyboard &amp; touch</span></footer>
+    </div>
+  </section>
+  <section id="help" aria-label="Game controls" hidden>
+    <div class="guide-card">
+      <button id="close-help" aria-label="Close game controls">×</button>
+      <h2>City guide</h2>
+      <dl><dt>Walk / steer</dt><dd>W A S D or arrow keys</dd><dt>Jump / brake</dt><dd>Space</dd><dt>Sprint / ascend</dt><dd>Shift</dd><dt>Crouch / descend</dt><dd>Ctrl</dd><dt>Interact / ride</dt><dd>E / F</dd><dt>Look / camera</dt><dd>Drag or mouse capture / V</dd><dt>Two characters</dt><dd>Tab</dd><dt>Phone</dt><dd>P</dd></dl>
+      <p>Start at the promenade. You can follow contracts near the neighborhood entrances, change gravity from the phone, or take a ride along the shoreline. Arcade patrol heat uses fictional rules.</p>
+    </div>
+  </section>
+  <nav class="gamechrome" aria-label="Game tools" hidden>
+    <button type="button" id="help-button" title="Controls">?</button>
+    <button type="button" id="fullscreen" title="Toggle fullscreen" aria-label="Toggle fullscreen">⛶</button>
+  </nav>
+  <div id="touch" aria-label="Touch controls" hidden>
+    <div class="drive-pad">
+      <button data-key="KeyW" aria-label="Forward">▲</button>
+      <button data-key="KeyA" aria-label="Left">◀</button>
+      <button data-key="KeyS" aria-label="Back">▼</button>
+      <button data-key="KeyD" aria-label="Right">▶</button>
+    </div>
+    <div class="action-pad">
+      <button data-command="phone">Phone</button><button data-command="switch">Swap</button>
+      <button data-key="Space">Jump<br/>Brake</button><button data-key="ShiftLeft">Sprint<br/>Ascend</button>
+      <button data-command="interact">Interact</button><button data-key="KeyF">Ride</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

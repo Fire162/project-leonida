@@ -1,0 +1,30 @@
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#10272d;color:#fcf9ed;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;overflow:hidden}button{font:inherit;cursor:pointer}button:focus-visible,canvas:focus-visible{outline:2px solid #ace8ce;outline-offset:2px}button:disabled{opacity:.48;cursor:progress}[hidden]{display:none!important}
+#game,#viewport,#intro,#aura{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
+#viewport{display:block;outline:none;touch-action:none}
+#aura{pointer-events:none;background:radial-gradient(ellipse at 55% 36%,transparent 45%,#08161e73 99%);mix-blend-mode:multiply}
+#hud{position:absolute;inset:0;pointer-events:none}
+#intro{z-index:10;display:grid;place-items:stretch;padding:clamp(16px,3vw,50px);background:linear-gradient(90deg,#071d22f2 0%,#0c282bcf 32%,#16232b44 75%),linear-gradient(0deg,#05151bd4,transparent 45%);overflow:auto}
+.landing-inner{min-height:0;display:grid;grid-template-rows:auto 1fr auto;gap:16px;border:1px solid #cff6e443;border-radius:22px;padding:clamp(16px,3vw,38px);position:relative}
+.landing-top,.landing-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;text-transform:uppercase;font:700 .7rem/1.4 ui-monospace,monospace;color:#c6dcce;letter-spacing:.15em}
+.edition i{display:inline-block;width:7px;height:7px;background:#a4ebc8;border-radius:50%;margin-right:7px;box-shadow:0 0 15px #a4ebc8}
+.landing-content{align-self:center;max-width:900px;padding-block:12px}
+.kicker{font:800 .72rem ui-monospace,monospace;letter-spacing:.18em;color:#ace8ce;margin:0 0 14px}
+#game-title{font-size:clamp(3.05rem,12vw,9rem);font-weight:950;line-height:.79;letter-spacing:-.09em;margin:.25em 0;color:#fff4dd;text-shadow:0 10px 30px #0c20289b}
+#game-title small{font-size:.31em;display:block;letter-spacing:.02em;margin-bottom:.36em;color:#ffd8aa}
+#game-title span{color:#ff9e76}
+.landing-line{height:3px;background:linear-gradient(90deg,#ff9774,#edcc90,#91dfbf,transparent);width: min(450px,100%);margin:19px 0}
+.dek{font-size:clamp(.95rem,2.4vw,1.25rem);color:#e0ebe3;max-width:31rem;line-height:1.55}
+#start{border:0;border-radius:10px;color:#092e2c;background:#afe8c9;box-shadow:0 7px 25px #011b208c;padding:14px 21px;font-weight:850;min-height:47px}
+#start:hover:not(:disabled){background:#d5fce9}#status{font-size:.75rem;color:#c4ddd2;max-width:34rem;line-height:1.4}
+.gamechrome{position:absolute;top:max(9px,env(safe-area-inset-top));right:max(11px,env(safe-area-inset-right));display:flex;gap:6px;z-index:4}.gamechrome button,#close-help{background:#0a2427dd;border:1px solid #79a79a80;color:white;border-radius:9px;width:37px;height:37px;font-weight:800}
+#help{position:absolute;inset:0;display:grid;place-items:center;background:#091b20b6;z-index:11;padding:18px}
+.guide-card{background:#0c252b;border:1px solid #557b71;padding:20px;border-radius:15px;max-width:31rem;line-height:1.45}
+.guide-card h2{margin-top:0}.guide-card p{color:#b7cec1}.guide-card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:1rem 0}.guide-card dd{margin:0;color:#b7cec1}#close-help{float:right}
+#touch{position:absolute;left:0;right:0;bottom:0;z-index:2;pointer-events:none;justify-content:space-between;align-items:end;padding:12px max(9px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));gap:3px}
+.drive-pad,.action-pad{display:grid;gap:4px;pointer-events:auto}.drive-pad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px)}.drive-pad>*:first-child{grid-column:2;grid-row:1}.drive-pad>*:nth-child(2){grid-column:1;grid-row:2}.drive-pad>*:nth-child(3){grid-column:2;grid-row:2}.drive-pad>*:nth-child(4){grid-column:3;grid-row:2}
+.action-pad{grid-template-columns:repeat(3,46px)}#touch button{touch-action:none;user-select:none;min-height:36px;padding:3px;background:#0a2431e6;border:1px solid #a8eddb67;border-radius:8px;color:#fff;font-size:.69rem;font-weight:800;line-height:1.05}
+#touch button:active{background:#367967}
+@media (pointer:coarse),(max-width:800px){#touch:not([hidden]){display:flex}}
+@media(max-width:590px){#intro{padding:10px}.landing-inner{border-radius:16px}.landing-top,.landing-bottom{font-size:.57rem;letter-spacing:.06em}.landing-content{padding-top:28px}.dek{max-width:24rem}.gamechrome{right:8px;top:8px}.gamechrome button{width:34px;height:34px}}
+@media (max-height:410px){.landing-inner{gap:3px}.landing-content{padding:0}.landing-line{margin:9px 0}.dek{margin:8px 0}#game-title{font-size:3.2rem}}
