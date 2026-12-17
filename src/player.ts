@@ -1,4 +1,5 @@
 import * as T from "three";
+import {homeId} from "./interiors/home";
 import {bounds,clamp,copy,distance,type Context,type System,type Vec,type VehicleKind,type World} from "./contract";
 import {personModel,vehicleModel,type VehicleArt} from "./player/models";
 
@@ -17,7 +18,7 @@ export function createPlayer(ctx:Context,world:World):System{
  const people=[personModel(0),personModel(1)] as const;people.forEach(a=>scene.add(a.mesh));
  const position=s.position;
  let inside:Vec|null=null, driving:Vehicle|null=null, serial=0, vy=0,lastFall=0,walkSpeed=0, walkPhase=0;
- let yaw=s.heading,pitch=.33, first=false, jumpQueued=false, boxed=0, boardLatch=0, switchTimer=-1,switchStarted=0;
+ let yaw=s.heading,pitch=.33, first=false, priorHomeView=false, atHome=false, jumpQueued=false, boxed=0, boardLatch=0, switchTimer=-1,switchStarted=0;
  let switchSource=v3(position),switchCamera=camera.position.clone(), focus=v3(position).add(new T.Vector3(0,1,0));
  const vehicles:Vehicle[]=[];
  const spot=new T.Vector3(),aim=new T.Vector3(),target=new T.Vector3(),look=new T.Vector3();
@@ -30,6 +31,7 @@ export function createPlayer(ctx:Context,world:World):System{
  const grounded=()=>position.y<=ground(position.x,position.z)+.045;
  function ground(x:number,z:number):number{return inside?inside.y:world.ground(x,z);}
  function open(x:number,z:number,r:number):boolean{
+   if(inside&&atHome)return !world.interiorBlocked?.(x,z,r);
    if(inside)return Math.abs(x-inside.x)<=7.45-r&&Math.abs(z-inside.z)<=7.45-r;
    return Math.abs(x)<bounds-r&&Math.abs(z)<bounds-r&&!world.blocked(x,z,r);
  }
@@ -127,8 +129,13 @@ export function createPlayer(ctx:Context,world:World):System{
  const unsub=[
    bus.on("spawn",kind=>{spawnVehicle(kind)}),
    bus.on("switch",()=>swap()),
-   bus.on("teleport",p=>{if(driving){driving.speed=0;changeRide(null);}inside=s.interior?copy(p):null;place(p);snapView();}),
-   bus.on("respawn",()=>{if(driving){driving.speed=0;changeRide(null);}inside=null;s.interior=null;place(world.spawn,0);s.health=100;s.stamina=100;snapView();save();}),
+   bus.on("teleport",p=>{if(driving){driving.speed=0;changeRide(null);}const entering=s.interior===homeId;
+     if(entering&&!atHome){priorHomeView=first;first=true;pitch=.26;}
+     if(!entering&&atHome)first=priorHomeView;
+     atHome=entering;inside=s.interior?copy(p):null;place(p,entering?0:undefined);
+     lifts[s.active].vx=0;lifts[s.active].vz=0;
+     snapView();}),
+   bus.on("respawn",()=>{if(driving){driving.speed=0;changeRide(null);}inside=null;if(atHome)first=priorHomeView;atHome=false;s.interior=null;place(world.spawn,0);s.health=100;s.stamina=100;snapView();save();}),
    bus.on("action",()=>{
      if(!s.playing)return;
      const effect=rings.find(r=>r.life<=0)??rings[0];
@@ -268,9 +275,10 @@ export function createPlayer(ctx:Context,world:World):System{
      aim.copy(spot).add(new T.Vector3(-backX*.65,-.12,-backZ*.65));
      target.copy(spot).add(new T.Vector3(backX*range*Math.cos(pitch),.27+range*Math.sin(pitch),backZ*range*Math.cos(pitch)));
      const ray=target.clone().sub(spot);
-     if(!inside)for(let i=1;i<=8;i++){
+     if(!inside||atHome)for(let i=1;i<=8;i++){
        look.copy(spot).addScaledVector(ray,i/8);
-       if(world.blocked(look.x,look.z,.22)&&look.y<ground(look.x,look.z)+7.5){target.copy(spot).addScaledVector(ray,Math.max(.2,(i-.43)/8));break;}
+       const occluded=atHome?(look.y>2.72||world.interiorBlocked?.(look.x,look.z,.17)):world.blocked(look.x,look.z,.22)&&look.y<ground(look.x,look.z)+7.5;
+       if(occluded){target.copy(spot).addScaledVector(ray,Math.max(.015,(i-.85)/8));break;}
      }
      target.y=Math.max(target.y,ground(target.x,target.z)+.7);
    }

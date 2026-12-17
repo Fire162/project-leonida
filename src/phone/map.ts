@@ -2,6 +2,7 @@ import { bounds, type State,type World,type Vec } from "../contract";
 const kinds={traffic:"#c9e0e8",resident:"#a2f5b7",warden:"#ff777a",poi:"#ffd69b",vehicle:"#78e5ff"};
 type View={x:number,z:number,span:number};
 export function viewFor(state:State,large:boolean,wide=false):View{
+ if(state.interior==="marina-safehouse")return {x:state.position.x,z:state.position.z,span:large?24:18};
  return wide?{x:0,z:0,span:bounds*2}:{x:state.position.x,z:state.position.z,span:large?650:260};
 }
 export function worldAt(canvas:HTMLCanvasElement,event:MouseEvent,view:View){
@@ -20,8 +21,10 @@ export function drawMap(canvas:HTMLCanvasElement,state:State,world:World,large:b
  const dot=(p:Vec,fill:string,size:number)=>{const x=px(p.x),y=pz(p.z);if(x<-6||x>w+6||y<-6||y>h+6)return;g.fillStyle=fill;g.beginPath();g.arc(x,y,size,0,Math.PI*2);g.fill();};
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
  g.fillStyle="#14363a";g.fillRect(0,0,w,h);
+ if(!state.interior){
  g.fillStyle="#14536a";g.fillRect(Math.max(0,px(405)),0,w,h);
  g.fillStyle="#194452";g.fillRect(0,Math.max(0,pz(430)),Math.max(0,px(405)),h);
+ }
  const spacing=wide?250:48, startX=Math.floor((view.x-view.span/2)/spacing)*spacing,startZ=Math.floor((view.z-h/2/s)/spacing)*spacing;
  g.beginPath();g.strokeStyle="#a1d3cb1d";g.lineWidth=1;
  for(let x=startX;x<view.x+view.span/2;x+=spacing){g.moveTo(px(x),0);g.lineTo(px(x),h);}
@@ -39,7 +42,7 @@ export function drawMap(canvas:HTMLCanvasElement,state:State,world:World,large:b
    g.beginPath();g.arc(px(state.search.x),pz(state.search.z),Math.max(8,45*s),0,2*Math.PI);g.fill();g.stroke();
  }
  for(const plot of world.plots)dot({x:plot.x,y:0,z:plot.z},plot.style==="safehouse"?"#8de4b2":"#f8d28e",2.3);
- for(const a of state.actors)dot(a.position,a.color||kinds[a.kind],a.kind==="warden"?3.3:a.kind==="vehicle"?2.7:1.6);
+ for(const a of state.actors)dot(a.position,a.color||kinds[a.kind],a.kind==="warden"?3.3:a.kind==="vehicle"?2.7:a.id.startsWith("interior:loft:")?3.4:1.6);
  if(state.contract&&!state.interior){
    const p=state.contract.position,x=px(p.x),y=pz(p.z);
    if(x>=4&&x<=w-4&&y>=4&&y<=h-4){

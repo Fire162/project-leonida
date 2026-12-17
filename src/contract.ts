@@ -16,7 +16,7 @@ export interface Bus{on<K extends keyof Events>(event:K,listener:(payload:Events
 export type Input={held:Set<string>;pressed:Set<string>;lookX:number;lookY:number;capture:boolean};
 export type Context={scene:Scene;camera:PerspectiveCamera;renderer:WebGLRenderer;bus:Bus;state:State;input:Input;canvas:HTMLCanvasElement;hud:HTMLElement};
 export interface System {fixed?(dt:number):void;update?(dt:number):void;dispose?():void}
-export interface World extends System {ground(x:number,z:number):number;blocked(x:number,z:number,r:number):boolean;district(x:number,z:number):string;roadLoops:readonly (readonly Vec[])[];plots:readonly Plot[];spawn:Vec;gravity(number:number):void;landing?(p:Vector3):boolean}
+export interface World extends System {ground(x:number,z:number):number;blocked(x:number,z:number,r:number):boolean;district(x:number,z:number):string;roadLoops:readonly (readonly Vec[])[];plots:readonly Plot[];spawn:Vec;gravity(number:number):void;interiorBlocked?(x:number,z:number,r:number):boolean;landing?(p:Vector3):boolean}
 export const bounds=2000;
 export const copy=(p:Vec):Vec=>({x:p.x,y:p.y,z:p.z});
 export const distance=(a:Vec,b:Vec)=>Math.hypot(a.x-b.x,a.z-b.z);

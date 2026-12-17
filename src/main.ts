@@ -152,10 +152,10 @@ async function boot(){
       get district(){return world.district(state.position.x,state.position.z)},
       frame(){renderer.render(scene,camera);return canvas.toDataURL("image/png");},
       // Exercise held keyboard inputs at a fixed step even on software WebGL.
-      advanceUntil(axis:"x"|"z",target:number){
+      advanceUntil(axis:"x"|"z",target:number,tolerance=.8){
         if(!state.playing||!Number.isFinite(target)||(axis!=="x"&&axis!=="z"))return;
         const sign=Math.sign(target-state.position[axis]);
-        for(let i=0;i<600&&(target-state.position[axis])*sign>.8;i++)advanceFrame(1/60);
+        for(let i=0;i<600&&(target-state.position[axis])*sign>clamp(tolerance,.1,1);i++)advanceFrame(1/60);
       },
     })});
   }

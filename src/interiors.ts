@@ -1,5 +1,6 @@
 import * as T from "three";
 import {distance,type Actor,type Context,type System,type Vec,type World,type Plot} from "./contract";
+import {buildMarinaLoft,homeBlocked,homeId,homeSpots} from "./interiors/home";
 import {facade,room,stationX,signalNames,signalColors,disposeInteriors} from "./interiors/props";
 
 const missions=[
@@ -33,11 +34,28 @@ export function createInteriors(ctx:Context,world:World):System {
   let active:Site|null=null,previousMission=ctx.state.mission||"Explore the coast · E at a marked location";
   let elapsed=0, nextUpdate=0, lastMarkerSite:Site|null|undefined;
   const emit=ctx.bus.emit.bind(ctx.bus);
+  let home:ReturnType<typeof buildMarinaLoft>|null=null, lampOn=true;
+  const hasHome=(s:Site|null)=>s?.plot.id===homeId;
+  const previousBlock=world.interiorBlocked;
+  world.interiorBlocked=(x,z,r)=>{
+    const s=active;
+    if(!s||!hasHome(s))return previousBlock?.(x,z,r)??false;
+    return homeBlocked(x-s.bay.x,z-s.bay.z,r);
+  };
+  const placeAt=(p:Vec,v:{x:number;z:number})=>point(p,v.x,v.z);
+  const reach=(a:Vec,b:Vec,r:number)=>Math.abs(a.y-b.y)<1.2&&distance(a,b)<=r;
+  function fadeRoom(){
+    if(typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    ctx.canvas?.animate?.([{opacity:.25},{opacity:1}],{duration:250,easing:"ease-out"});
+  }
+
   function replaceMarkers(){
     if(lastMarkerSite===active)return;
     lastMarkerSite=active;
     const base=ctx.state.actors.filter(a=>!a.id.startsWith("interior:"));
-    const owned:Actor[]=active?[
+    const owned:Actor[]=active&&hasHome(active)?([["Front door",homeSpots.door],["Reading lamp",homeSpots.lamp],["Bed",homeSpots.bed]] as const).map(([name,pos],i)=>{
+      return {id:"interior:loft:"+i,name,position:placeAt(active!.bay,pos),kind:"poi",color:"#f0cfa0"};
+    }):active?[
       {id:"interior:exit",name:"Street exit",position:point(active.bay,0,5.8),kind:"poi",color:"#d4e9ea"},
       ...stationX.map((x,i):Actor=>({id:"interior:signal:"+i,name:signalNames[i],position:point(active!.bay,x,-4.9),
         kind:"poi",color:"#"+signalColors[i].toString(16).padStart(6,"0")})),
@@ -52,6 +70,13 @@ export function createInteriors(ctx:Context,world:World):System {
   function enter(s:Site){
     if(active||ctx.state.vehicle||ctx.state.switching)return;
     active=s;s.misses=0;
+    if(hasHome(s)){
+      home??=buildMarinaLoft(s.bay);group.add(home.g);home.g.visible=true;home.setLamp(lampOn);
+      ctx.state.interior=s.plot.id;replaceMarkers();fadeRoom();
+      emit("teleport",placeAt(s.bay,homeSpots.entry));emit("arrive",s.plot.name);
+      emit("toast","Marina Loft · You're home.");
+      updateMission();return;
+    }
     if(!s.chamber){s.chamber=room(s.plot,s.bay.x,s.bay.z);group.add(s.chamber.g);}
     s.chamber.g.visible=true;
     ctx.state.interior=s.plot.id;
@@ -62,7 +87,9 @@ export function createInteriors(ctx:Context,world:World):System {
   function exit(teleport:boolean){
     if(!active)return;
     const from=active;
-    from.chamber!.g.visible=false;active=null;
+    if(hasHome(from)){if(home)home.g.visible=false;if(teleport)fadeRoom();}
+    else if(from.chamber)from.chamber.g.visible=false;
+    active=null;
     ctx.state.interior=null;
     replaceMarkers();
     if(teleport){emit("teleport",wayOut(from));emit("arrive",world.district(from.door.x,from.door.z));}
@@ -84,6 +111,12 @@ export function createInteriors(ctx:Context,world:World):System {
       return;
     }
     const s=active,z=p.z-s.bay.z;
+    if(hasHome(s)){
+      const hint=reach(p,placeAt(s.bay,homeSpots.door),1.8)?"E · Leave Marina Loft":
+        reach(p,placeAt(s.bay,homeSpots.lamp),1.55)?"E · Turn reading lamp "+(lampOn?"off":"on"):
+        reach(p,placeAt(s.bay,homeSpots.bed),1.55)?"E · Rest on the bed":"Marina Loft · Explore your home";
+      ctx.state.mission=hint;return;
+    }
     if(z>3&&Math.abs(p.x-s.bay.x)<2.8) {
       ctx.state.mission="E · Leave "+s.plot.name+" · exit arch";
       return;
@@ -103,6 +136,15 @@ export function createInteriors(ctx:Context,world:World):System {
       return;
     }
     const s=active,p=ctx.state.position;
+    if(hasHome(s)){
+      if(reach(p,placeAt(s.bay,homeSpots.door),1.8)){exit(true);return;}
+      if(reach(p,placeAt(s.bay,homeSpots.lamp),1.55)){
+        lampOn=!lampOn;home?.setLamp(lampOn);emit("toast","Reading lamp "+(lampOn?"on":"off"));
+      }else if(reach(p,placeAt(s.bay,homeSpots.bed),1.55)){
+        ctx.state.health=100;ctx.state.stamina=100;emit("toast","Rested · Health and stamina restored.");
+      }
+      updateMission();return;
+    }
     if(distance(p,point(s.bay,0,5.8))<2.9){exit(true);return;}
     if(s.paid)return;
     if(s.progress>=3) {
@@ -154,6 +196,7 @@ export function createInteriors(ctx:Context,world:World):System {
     dispose(){
       cleanup.forEach(fn=>fn());
       ctx.state.actors=ctx.state.actors.filter(a=>!a.id.startsWith("interior:"));
+      world.interiorBlocked=previousBlock;home?.dispose();
       disposeInteriors(group);group.removeFromParent();
     },
   };

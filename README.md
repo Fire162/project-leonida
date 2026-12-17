@@ -25,6 +25,10 @@ Find **Nia** at the amber diamond just ahead of the starting spot. Press **E** (
 
 Sidewalk residents have different paces and routines. They make room when you approach, pause at intervals, and hurry in the rain. The walkthrough and courier jobs are optional; free roam and interior contracts still work.
 
+## Marina Loft
+
+Marina Loft is the house just east of spawn. Walk to the porch and press **E** (or **Interact** on touch) to enter. The furnished apartment has separate living, kitchen, bedroom and bathroom spaces. Switch the reading lamp beside the living area, rest at the bed to refill health and stamina, or use the front door to return to the street. The apartment starts in first person; **V** changes camera view.
+
 ## Develop
 
 Node.js 22.12+ is recommended. Install and run:

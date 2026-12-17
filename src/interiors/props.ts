@@ -49,7 +49,8 @@ function palm(p:T.Object3D,x:number,z:number,scale:number){
 }
 export function facade(plot:Plot,base:number,index:number){
   const root=new T.Group();root.name="Exterior: "+plot.name;root.position.set(plot.x,base,plot.z);root.rotation.y=plot.rotation??0;
-  const wall=palette[index%palette.length], flat=plot.style!=="villa",shop=plot.style==="shop";
+  const loft=plot.id==="marina-safehouse";
+  const wall=loft?0xcbbda6:palette[index%palette.length], flat=plot.style!=="villa",shop=plot.style==="shop";
   box(root,0,.05,-7,13.35,.12,12.1,0xc3b7a1);
   box(root,0,1.85,-7,13,3.7,10.95,wall);
   box(root,0,3.70,-7,13.55,.28,11.45,flat?0x283849:0xe5e1d8);
@@ -69,6 +70,24 @@ export function facade(plot:Plot,base:number,index:number){
   box(root,0,1.24,-1.26,2.06,2.35,.15,shop?0x235964:0x32475a);
   box(root,0,1.54,-1.168,1.64,.92,.05,0x527c81);
   box(root,0,1.54,-1.128,.075,.94,.045,0x93adb9);
+  if(loft){
+    for(let i=0;i<13;i++){
+      const y=.18+i*.263;
+      for(const side of [-1,1]){
+        if(y<1.15||y>3.04)box(root,side*3.9,y,-1.505,4.98,.026,.028,0x9e9586);
+        else {
+          box(root,side*1.91,y,-1.505,1.38,.026,.028,0x9e9586);
+          box(root,side*5.79,y,-1.505,1.23,.026,.028,0x9e9586);
+        }
+      }
+    }
+    for(const x of [-3.95,3.95]){
+      box(root,x,1.20,-1.07,1.79,.15,.40,0x785549);
+      for(let i=0;i<5;i++)box(root,x-.68+i*.34,1.36,-1.07,.28,.16+(i%3)*.07,.19,0x67875c);
+    }
+    box(root,.63,1.04,-1.096,.22,.053,.126,0xc49a64);
+    box(root,0,.055,.06,3.45,.11,.86,0xb29d80);
+  }
   box(root,0,.10,-.79,3.05,.2,.87,0xe6d7be);
   const canopyColor=shop?0xea6f58:0x5b7e76;
   box(root,0,3.07,-.54,5.75,.22,1.95,canopyColor);

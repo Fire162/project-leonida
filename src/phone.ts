@@ -192,7 +192,7 @@ export function createPhone(ctx:Context,world:World):System {
    audio.update(state);
    if(!state.playing)return;
    time+=dt;if(time-last<.075)return;last=time;
-   const district=state.interior??world.district(state.position.x,state.position.z);
+   const district=state.interior?(world.plots.find(plot=>plot.id===state.interior)?.name??"Indoors"):world.district(state.position.x,state.position.z);
    const minute=Math.floor(((state.time%1440)+1440)%1440), hourText=String(Math.floor(minute/60)).padStart(2,"0")+":"+String(minute%60).padStart(2,"0");
    set(hud("district"),district);set(hud("district-time"),weatherLabels[state.weather]+" · "+hourText);
    set(hud("clock"),hourText);set(hud("character"),state.characters[state.active].name);
