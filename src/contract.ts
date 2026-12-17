@@ -5,7 +5,8 @@ export type Vec={x:number;y:number;z:number};
 export type Plot={id:string;x:number;z:number;name:string;style:"villa"|"shop"|"safehouse";rotation?:number};
 export type Character={name:string;position:Vec;heading:number;health:number;stamina:number};
 export type Actor={id:string;name:string;position:Vec;kind:"traffic"|"resident"|"warden"|"poi"|"vehicle";color?:string};
-export type State={playing:boolean;active:0|1;characters:[Character,Character];position:Vec;heading:number;cash:number;health:number;stamina:number;wanted:number;weather:Weather;density:number;gravity:number;god:boolean;superjump:boolean;time:number;speed:number;vehicle:VehicleKind|null;interior:string|null;noise:number;search:Vec|null;waypoint:Vec|null;surface:string;actors:Actor[];feed:string[];mission:string;switching:boolean};
+export type ContractObjective={title:string;label:string;position:Vec;prompt:string;progress:string;seconds:number|null};
+export type State={playing:boolean;active:0|1;characters:[Character,Character];position:Vec;heading:number;cash:number;health:number;stamina:number;wanted:number;weather:Weather;density:number;gravity:number;god:boolean;superjump:boolean;time:number;speed:number;vehicle:VehicleKind|null;interior:string|null;noise:number;search:Vec|null;waypoint:Vec|null;surface:string;actors:Actor[];feed:string[];mission:string;contract:ContractObjective|null;switching:boolean};
 export type Events={
   "gravity":number;"weather":Weather;"cash":number;"set-wanted":number;"alert":{amount:number;message:string;position?:Vec};
   "spawn":VehicleKind;"god":undefined;"superjump":undefined;"switch":undefined;"interact":undefined;"action":undefined;

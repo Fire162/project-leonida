@@ -4,6 +4,7 @@ import {createWorld} from "./world";
 import {createPlayer} from "./player";
 import {createInteriors} from "./interiors";
 import {createCity} from "./city";
+import {createCampaign} from "./campaign-world";
 import {createPhone} from "./phone";
 import type {Context,System,Weather} from "./contract";
 import {bounds,clamp} from "./contract";
@@ -90,7 +91,7 @@ start.addEventListener("click",()=>{
   if(!loaded)return;
   state.playing=true;intro.hidden=true;chrome.hidden=false;touch.hidden=false;
   game.dataset.started="true";canvas.focus({preventScroll:true});
-  bus.emit("toast","Welcome to the coast. Use E near a location or F near a ride.");
+  bus.emit("toast","Welcome to the coast. Find Nia at the amber marker.");
 });
 async function boot(){
   const renderer=new WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
@@ -111,7 +112,7 @@ async function boot(){
       state.waypoint={x:clamp(p.x,-bounds,bounds),y:p.y,z:clamp(p.z,-bounds,bounds)};
     }
   });
-  const systems:System[]=[world,createInteriors(ctx,world),createPlayer(ctx,world),createCity(ctx,world),createPhone(ctx,world)];
+  const systems:System[]=[world,createInteriors(ctx,world),createPlayer(ctx,world),createCity(ctx,world),createCampaign(ctx,world),createPhone(ctx,world)];
   // Contact shading that does not require rendering a second shadow-map pass.
   const shade=document.createElement("canvas");shade.width=shade.height=64;
   const shadeContext=shade.getContext("2d")!;
@@ -123,12 +124,15 @@ async function boot(){
   // Start page shows the real coastline behind its text, not a baked mockup.
   camera.position.set(world.spawn.x+38,30,world.spawn.z+54);
   camera.lookAt(world.spawn.x-30,6,world.spawn.z-90);
+  function advanceFrame(frame:number){
+    clock.advance(frame,dt=>{for(const s of systems)s.fixed?.(dt);});
+    for(const s of systems)s.update?.(frame);
+  }
   let last=performance.now(),first=true;
   const tick=(now:number)=>{
     const frame=Math.min((now-last)/1000,.10);last=now;
     if(state.playing&&!helpOpen&&!document.hidden){
-      clock.advance(frame,dt=>{for(const s of systems)s.fixed?.(dt);});
-      for(const s of systems)s.update?.(frame);
+      advanceFrame(frame);
       const pos=state.position,y=state.interior?0:world.ground(pos.x,pos.z);
       contact.position.set(pos.x,y+.022,pos.z);
       const width=state.vehicle?4.6:1.28;
@@ -147,6 +151,12 @@ async function boot(){
       get state(){return structuredClone(state)},
       get district(){return world.district(state.position.x,state.position.z)},
       frame(){renderer.render(scene,camera);return canvas.toDataURL("image/png");},
+      // Exercise held keyboard inputs at a fixed step even on software WebGL.
+      advanceUntil(axis:"x"|"z",target:number){
+        if(!state.playing||!Number.isFinite(target)||(axis!=="x"&&axis!=="z"))return;
+        const sign=Math.sign(target-state.position[axis]);
+        for(let i=0;i<600&&(target-state.position[axis])*sign>.8;i++)advanceFrame(1/60);
+      },
     })});
   }
   loaded=true;start.disabled=false;start.textContent="Enter the coast  →";status.textContent="Ready to play. Drag to look around, or double-click the world to capture the mouse.";

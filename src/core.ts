@@ -69,6 +69,7 @@ export function initialState(spawn: Vec = { x: 24, y: 0, z: 65 }): State {
     actors: [],
     feed: [],
     mission: "",
+    contract: null,
     switching: false,
   };
 }

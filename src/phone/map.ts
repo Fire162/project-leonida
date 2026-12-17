@@ -40,6 +40,13 @@ export function drawMap(canvas:HTMLCanvasElement,state:State,world:World,large:b
  }
  for(const plot of world.plots)dot({x:plot.x,y:0,z:plot.z},plot.style==="safehouse"?"#8de4b2":"#f8d28e",2.3);
  for(const a of state.actors)dot(a.position,a.color||kinds[a.kind],a.kind==="warden"?3.3:a.kind==="vehicle"?2.7:1.6);
+ if(state.contract&&!state.interior){
+   const p=state.contract.position,x=px(p.x),y=pz(p.z);
+   if(x>=4&&x<=w-4&&y>=4&&y<=h-4){
+     g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillStyle="#ffdd83";g.strokeStyle="#183233";
+     g.fillRect(-3,-3,6,6);g.strokeRect(-3,-3,6,6);g.restore();
+   }
+ }
  if(state.waypoint){
    g.strokeStyle="#fbd480";g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();
    g.moveTo(px(state.position.x),pz(state.position.z));g.lineTo(px(state.waypoint.x),pz(state.waypoint.z));g.stroke();

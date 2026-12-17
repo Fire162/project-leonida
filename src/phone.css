@@ -100,3 +100,8 @@
  .ln-mini-wrap{width:76px;height:76px}
  .ln-phone .ln-big-map{height:135px}
 }
+
+.ln-contract{position:absolute;top:max(156px,calc(env(safe-area-inset-top) + 151px));left:max(22px,env(safe-area-inset-left));max-width:min(285px,55vw);padding:9px 12px;border:1px solid #f5c77b61;border-left:3px solid #ffdd83;border-radius:8px;background:#102729f0;box-shadow:0 10px 20px #00141a45}
+.ln-contract small{color:#ffdd83;font-size:9px;font-weight:800;letter-spacing:.12em;display:block}
+.ln-contract strong{font-size:12px;display:block}
+@media(max-width:600px){.ln-contract{left:8px;top:max(122px,calc(env(safe-area-inset-top) + 115px));max-width:54vw;padding:6px 8px}.ln-contract strong{font-size:10px}.ln-contract small{font-size:8px}}

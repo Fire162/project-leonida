@@ -19,6 +19,12 @@ Then open `http://localhost:4173`.
 
 The phone includes the map, character and economy screens, and a dialer. Try **#6666#** for Moon Gravity, **#7777#** for a sports car, **#8888#** for a helicopter, or **STORM** for a weather change. The guide in the phone lists more supported codes. Game pursuit and access challenges use fictional rules; there are no real weapon or entry instructions.
 
+## Waterfront contracts
+
+Find **Nia** at the amber diamond just ahead of the starting spot. Press **E** (or **Interact** on touch) to start **Harbor Lights**, make two light checks, then report to **Sol**. That unlocks **Last Call Courier**, a timed two-stop delivery. The next objective is marked on the HUD and map. The jobs pay $220 and $360, once per session. Reloading starts a fresh session.
+
+Sidewalk residents have different paces and routines. They make room when you approach, pause at intervals, and hurry in the rain. The walkthrough and courier jobs are optional; free roam and interior contracts still work.
+
 ## Develop
 
 Node.js 22.12+ is recommended. Install and run:

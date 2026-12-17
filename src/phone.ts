@@ -29,6 +29,7 @@ export function createPhone(ctx:Context,world:World):System {
    <div class="ln-nav-actions"><button type="button" data-action="open" aria-label="Open phone"><span>▤</span> Phone <kbd>P</kbd></button>
    <div class="ln-way-readout" data-hud="waypoint" hidden></div></div>
   </section>
+  <aside class="ln-contract" data-hud="contract" hidden><small data-hud="contract-title"></small><strong data-hud="contract-prompt"></strong></aside>
   <section class="ln-objective" aria-label="Current objective"><span class="ln-objective-icon">↗</span><div><b>OBJECTIVE</b><span data-hud="mission"></span></div></section>
   <div data-hud="toast" class="ln-toast" role="status" aria-live="polite" hidden></div>
   <div data-hud="backdrop" class="ln-backdrop" hidden></div>
@@ -196,7 +197,14 @@ export function createPhone(ctx:Context,world:World):System {
    set(hud("district"),district);set(hud("district-time"),weatherLabels[state.weather]+" · "+hourText);
    set(hud("clock"),hourText);set(hud("character"),state.characters[state.active].name);
    set(hud("cash"),formatCash(state.cash));set(hud("bank"),formatCash(state.cash));
-   set(hud("mission"),state.mission||"Explore the waterfront");set(hud("phone-mission"),state.mission||"Explore the waterfront");
+   const contract=state.contract;
+   hud("contract").hidden=!contract||!!state.interior||!phone.hidden;
+   if(contract){
+     set(hud("contract-title"),contract.title.toUpperCase()+" · "+contract.progress+(contract.seconds!==null?" · "+contract.seconds+"s":""));
+     set(hud("contract-prompt"),contract.prompt);
+   }
+   set(hud("mission"),state.mission||"Explore the waterfront");
+   set(hud("phone-mission"),contract&&!state.interior?contract.title+" · "+contract.prompt:state.mission||"Explore the waterfront");
    const heat=Number.isFinite(state.wanted)?Math.round(clamp(state.wanted,0,5)):0;
    set(stars,"★".repeat(heat)+"☆".repeat(5-heat));stars.dataset.heat=String(heat);stars.setAttribute("aria-label",heat+" of 5 patrol stars");
    set(hud("heat-label"),heat?"Arcade patrol":"Free roam");

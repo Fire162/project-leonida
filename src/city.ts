@@ -1,6 +1,8 @@
 import {Euler,Vector3} from "three";
 import {clamp,type Context,type World,type System,type Actor,type Vec} from "./contract";
 import {createRoute,sampleRoute} from "./city/routes";
+import {GRID_X,GRID_Z} from "./world/geography";
+import {approach,residentIntent,residentPose,sidewalkRoute} from "./city/residents";
 import {cruiser,resident} from "./city/models";
 const palette=["#fa937a","#59ddc0","#ffcb62","#bdabfa","#addeff","#63a9ef","#4ba59f"];
 const wrapAngle=(n:number)=>Math.atan2(Math.sin(n),Math.cos(n));
@@ -16,9 +18,16 @@ export function createCity(ctx:Context,world:World):System{
   scene.add(model.root); model.root.visible=false;
   return {i,model,route,s,speed:4+i%5,angle:0,placed:false};
  });
- const residents=Array.from({length:routes.length?residentCount:0},(_,i)=>{
-  const model=resident(i), route=routes[i%routes.length];scene.add(model.root);model.root.visible=false;
-  return {i,model,route,s:route.total*mood(i+81),side:i%2===0?1:-1,phase:mood(i+164)*6.28};
+ const residentPlans = [[0,48],[0,-48],[-96,48],[96,48],[0,144],[96,-144],[-96,-144],
+   [192,48],[-192,144],[-96,144],[192,-144],[0,-144],[-192,-144],[96,144],[192,144],[-288,-48]];
+ const knownSidewalks=residentPlans.map(([x,z])=>sidewalkRoute(x,z,GRID_X[GRID_X.indexOf(x)+1],GRID_Z[GRID_Z.indexOf(z)+1]))
+  .filter(route=>Array.from({length:Math.ceil(route.total)},(_,j)=>sampleRoute(route,j)).every(({x,z})=>!world.blocked(x,z,.45)));
+ const residents=Array.from({length:knownSidewalks.length?residentCount:0},(_,i)=>{
+  const model=resident(i),route=knownSidewalks[i%knownSidewalks.length],reverse=i%4<2;
+  const s=i===0?route.total-61.2:route.total*mood(i+81),p=residentPose(route,s,reverse);
+  scene.add(model.root);model.root.visible=false;
+  return {i,model,route,s,reverse,pace:1.15+mood(i+181)*.83,angle:Math.atan2(p.dx,p.dz),
+    speed:0,stride:mood(i+164)*6.28,pause:0,untilPause:5+mood(i+311)*24,mode:"walk" as "walk"|"pause"|"yield"};
  });
  const wardens=Array.from({length:5},(_,i)=>{
   const model=cruiser(i,true);scene.add(model.root);model.root.visible=false;
@@ -92,22 +101,43 @@ export function createCity(ctx:Context,world:World):System{
    c.model.root.visible=false;
    if(c.i<Math.round(trafficCount*density)&&Math.hypot(x-state.position.x,z-state.position.z)<360)pose(c.model.root,x,z,c.angle);
   }
+  const wet=state.weather==="rain"||state.weather==="storm";
+  // Snapshot before updating so earlier residents do not get preferential spacing.
+  const crowd=residents.map(r=>residentPose(r.route,r.s,r.reverse));
   for(const r of residents){
    r.model.root.visible=false;
    if(r.i>=Math.round(residentCount*density))continue;
-   r.s=(r.s+(1.25+r.i%4*.19)*dt)%r.route.total;
-   const p=sampleRoute(r.route,r.s),breathe=Math.sin(elapsed*.73+r.i*1.1)*.25;
-   const sidewalk=9.75+breathe;
-   let side=r.side;
-   const x1=p.x+p.dz*sidewalk*side,z1=p.z-p.dx*sidewalk*side;
-   if(world.blocked(x1,z1,.4))side=-side;
-   const x=p.x+p.dz*sidewalk*side,z=p.z-p.dx*sidewalk*side;
-   if(Math.hypot(x-state.position.x,z-state.position.z)>160||world.blocked(x,z,.3))continue;
-   pose(r.model.root,x,z,Math.atan2(p.dx,p.dz));
-   const str=Math.sin(elapsed*6+r.phase);
-   r.model.bob.position.y=.02+Math.abs(str)*.035;
+   const p=crowd[r.i],player=!state.interior&&Math.abs(state.position.y-world.ground(p.x,p.z))<2.5?state.position:null;
+   if(!wet&&r.pause<=0){
+    r.untilPause-=dt;
+    if(r.untilPause<=0){r.pause=1.9+mood(r.i+Math.floor(elapsed))*3.1;r.untilPause=13+mood(r.i+Math.floor(elapsed+47))*26;}
+   }else r.pause=Math.max(0,r.pause-dt*(wet?3:1));
+   const ahead=residents.some((o)=>{
+    if(o===r||o.route!==r.route||o.i>=Math.round(residentCount*density))return false;
+    const other=crowd[o.i],dx=other.x-p.x,dz=other.z-p.z,gap=dx*p.dx+dz*p.dz;
+    return gap>0&&gap<1.9&&Math.abs(dx*p.dz-dz*p.dx)<.68&&o.reverse===r.reverse;
+   });
+   const intent=residentIntent(p,{x:p.dx,z:p.dz},player,ahead,r.pause>0,wet,r.pace);
+   r.mode=intent.mode;
+   r.speed=approach(r.speed,intent.pace,intent.pace<r.speed?4.8:2.4,dt);
+   r.s+=r.speed*dt*(r.reverse?-1:1);
+   const q=residentPose(r.route,r.s,r.reverse);
+   const sideOffset=.37;
+   const x=q.x+q.dz*sideOffset,z=q.z-q.dx*sideOffset;
+   const look=r.mode==="walk"?{x:q.dx,z:q.dz}:intent.look;
+   r.angle=rotate(r.angle,Math.atan2(look.x,look.z),5,dt);
+   r.stride+=r.speed*4.6*dt;
+   if(state.interior||Math.hypot(x-state.position.x,z-state.position.z)>165||world.blocked(x,z,.26))continue;
+   pose(r.model.root,x,z,r.angle);
+   r.model.root.position.y+=.095; // Raised concrete walk surface.
+   const movement=clamp(r.speed/1.4,0,1);
+   const str=Math.sin(r.stride)*movement;
+   r.model.bob.position.y=.014+Math.abs(str)*.035+(1-movement)*Math.sin(elapsed*2.9+r.i)*.008;
    r.model.legs[0].rotation.x=str*.46;r.model.legs[1].rotation.x=-str*.46;
-   r.model.arms[0].rotation.x=-str*.34;r.model.arms[1].rotation.x=str*.34;
+   r.model.arms[0].rotation.x=-str*.34;
+   // Pausing characters glance at their wrist; walkers regain a regular stride.
+   const rightAim=r.mode==="pause"?-.85+.17*Math.sin(elapsed*2.8+r.i):str*.34;
+   r.model.arms[1].rotation.x=approach(r.model.arms[1].rotation.x,rightAim,3.5,dt);
   }
   if(heat&&!state.interior){
    remaining-=dt;
@@ -145,7 +175,7 @@ export function createCity(ctx:Context,world:World):System{
    };
    traffic.forEach(c=>{if(c.model.root.visible)append("traffic"+c.i,"Shoreline traffic","traffic",c.model.root.position,palette[c.i%palette.length]);});
    wardens.forEach(w=>{if(w.model.root.visible)append("warden"+w.i,"Arcade patroller","warden",w.model.root.position,"#53f2ff");});
-   residents.forEach(r=>{if(r.model.root.visible&&r.i%2===0)append("resident"+r.i,"Resident","resident",r.model.root.position,"#dcc9e7");});
+   residents.forEach(r=>{if(r.model.root.visible)append("resident"+r.i,r.mode==="yield"?"Resident · yielding":r.mode==="pause"?"Resident · taking a break":"Resident · walking","resident",r.model.root.position,"#dcc9e7");});
    state.actors=next;
   }
  }
